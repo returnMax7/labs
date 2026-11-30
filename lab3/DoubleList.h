@@ -1,36 +1,20 @@
 #ifndef DOUBLE_LIST_H
 #define DOUBLE_LIST_H
 
-#include <stdexcept>
+#include "OneList.h"
 
 using namespace std;
 
 template<typename T>
-class DoubleList
+class DoubleList : public OneList<T>
 {
-private:
+protected:
+    using Element = typename OneList<T>::Element;
+    using OneList<T>::begin;
+    using OneList<T>::end;
+    using OneList<T>::count;
 
-    class Element
-    {
-    public:
-        T data;
-        Element* next;
-        Element* prev;
-
-        Element(const T& data, Element* next = nullptr, Element* prev = nullptr)
-        {
-            this->data = data;
-            this->next = next;
-            this->prev = prev;
-        }
-    };
-
-    Element* begin = nullptr;
-    Element* end = nullptr;
-    int count = 0;
-
-    Element* Move(int index) const;
-
+    Element* Move(int index) const override;
 public:
     class Iterator
     {
@@ -50,43 +34,24 @@ public:
 
     };
 
-    DoubleList();
-    ~DoubleList();
-
-    int size() const;
-    bool empty() const;
-
-    T& front();
-
-    T& back();
-
-    T& operator[](int index);
-    const T& operator[](int index) const;
-
-    const void* nodeAddress(int index) const;
-
-    const void* nextAddress(int index) const;
-
     const void* previousAddress(int index) const;
 
     Iterator iterator_begin();
     Iterator iterator_end();
 
-    void push_front(const T& data);
+    void push_front(const T& data) override;
 
-    void push_back(const T& data);
+    void push_back(const T& data) override;
 
-    void pop_front();
+    void pop_front() override;
 
-    void pop_back();
+    void pop_back() override;
 
-    void clear();
+    void insert(int index, const T& value) override;
 
-    void insert(int index, const T& value);
+    void removeAt(int index) override;
 
-    void removeAt(int index);
-
-    void remove(const T& value);
+    void remove(const T& value) override;
 };
 
 template<typename T>
@@ -151,72 +116,6 @@ typename DoubleList<T>::Iterator& DoubleList<T>::Iterator::operator--()
 }
 
 template<typename T>
-DoubleList<T>::DoubleList()
-{
-    begin = nullptr;
-    end = nullptr;
-    count = 0;
-}
-
-template<typename T>
-DoubleList<T>::~DoubleList()
-{
-    clear();
-}
-
-template<typename T>
-int DoubleList<T>::size() const
-{
-    return count;
-}
-
-template<typename T>
-bool DoubleList<T>::empty() const
-{
-    return begin == nullptr;
-}
-
-template<typename T>
-T& DoubleList<T>::front()
-{
-    if (empty())
-        throw out_of_range(" empty");
-    return begin->data;
-}
-
-template<typename T>
-T& DoubleList<T>::back()
-{
-    if (empty())
-        throw out_of_range(" empty");
-    return end->data;
-}
-
-template<typename T>
-T& DoubleList<T>::operator[](int index)
-{
-    return Move(index)->data;
-}
-
-template<typename T>
-const T& DoubleList<T>::operator[](int index) const
-{
-    return Move(index)->data;
-}
-
-template<typename T>
-const void* DoubleList<T>::nodeAddress(int index) const
-{
-    return Move(index);
-}
-
-template<typename T>
-const void* DoubleList<T>::nextAddress(int index) const
-{
-    return Move(index)->next;
-}
-
-template<typename T>
 const void* DoubleList<T>::previousAddress(int index) const
 {
     return Move(index)->prev;
@@ -250,7 +149,7 @@ template<typename T>
 void DoubleList<T>::push_back(const T& data)
 {
     Element* newElement = new Element(data, nullptr, end);
-    if (empty())
+    if (this->empty())
         begin = newElement;
     else
         end->next = newElement;
@@ -261,7 +160,7 @@ void DoubleList<T>::push_back(const T& data)
 template<typename T>
 void DoubleList<T>::pop_front()
 {
-    if (empty())
+    if (this->empty())
         return;
     Element* toDelete = begin;
     begin = begin->next;
@@ -276,7 +175,7 @@ void DoubleList<T>::pop_front()
 template<typename T>
 void DoubleList<T>::pop_back()
 {
-    if (empty())
+    if (this->empty())
         return;
     Element* toDelete = end;
     end = end->prev;
@@ -286,13 +185,6 @@ void DoubleList<T>::pop_back()
         begin = nullptr;
     delete toDelete;
     count--;
-}
-
-template<typename T>
-void DoubleList<T>::clear()
-{
-    while (count != 0)
-        pop_front();
 }
 
 template<typename T>

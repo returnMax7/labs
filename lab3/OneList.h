@@ -8,18 +8,20 @@ using namespace std;
 template<typename T>
 class OneList
 {
-private:
+protected:
 
     class Element
     {
     public:
         T data;
         Element* next;
+        Element* prev;
 
-        Element(const T& data, Element* next = nullptr)
+        Element(const T& data, Element* next = nullptr, Element* prev = nullptr)
         {
             this->data = data;
             this->next = next;
+            this->prev = prev;
         }
     };
 
@@ -27,7 +29,7 @@ private:
     Element* end = nullptr;
     int count = 0;
 
-    Element* Move(int index) const;
+    virtual Element* Move(int index) const;
 
 public:
     class Iterator
@@ -49,7 +51,7 @@ public:
     };
 
     OneList();
-    ~OneList();
+    virtual ~OneList();
 
     int size() const;
     bool empty() const;
@@ -68,21 +70,21 @@ public:
     Iterator iterator_begin();
     Iterator iterator_end();
 
-    void push_front(const T& data);
+    virtual void push_front(const T& data);
 
-    void push_back(const T& data);
+    virtual void push_back(const T& data);
 
-    void pop_front();
+    virtual void pop_front();
 
-    void pop_back();
+    virtual void pop_back();
 
     void clear();
 
-    void insert(int index, const T& value);
+    virtual void insert(int index, const T& value);
 
-    void removeAt(int index);
+    virtual void removeAt(int index);
 
-    void remove(const T& value);
+    virtual void remove(const T& value);
 };
 
 template<typename T>
